@@ -579,9 +579,21 @@
     generateBtn.textContent = 'Generate film';
 
     const videoUrl = `${API_BASE}${data.movie_url}`;
+resultTitle.textContent = data.title || 'Your film';
+resultDownload.href = videoUrl;
+
+// fetch video as blob to bypass ngrok warning page
+fetch(videoUrl, { headers: { 'ngrok-skip-browser-warning': 'true' } })
+  .then(res => res.blob())
+  .then(blob => {
+    const blobUrl = URL.createObjectURL(blob);
+    resultVideo.src = blobUrl;
+    resultDownload.href = blobUrl;
+  })
+  .catch(() => {
+    // fallback: try direct src if blob fetch fails
     resultVideo.src = videoUrl;
-    resultTitle.textContent = data.title || 'Your film';
-    resultDownload.href = videoUrl;
+  });
 
     sceneList.innerHTML = '';
     (data.scenes || []).forEach((scene, i) => {
